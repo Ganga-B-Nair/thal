@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { DAY, measuredPace, monthlyPages, nextChapter, nextPractice, quartersCrossed, sizeLabel, split, thicknessOf } from '../src/lib/plan'
-import { joinItems, pageNumberIn, sentenceAt, wordAt } from '../src/lib/text'
+import { joinItems, listenPieces, pageNumberIn, sentenceAt, wordAt } from '../src/lib/text'
 
 test('a 300-page book is 15 mm, and a measured book uses its real thickness', () => {
   expect(thicknessOf({ pages: 300 })).toBeCloseTo(15)
@@ -65,4 +65,12 @@ test('a page number is taken only from the edge of the page, and only when it is
   expect(pageNumberIn([b('12', 0.4, 0.45)], 200)).toBeNull()
   expect(pageNumberIn([b('470', 0.93, 0.96)], 200)).toBeNull()
   expect(pageNumberIn([b('3', 0.02, 0.05), b('47', 0.93, 0.96)], 200)).toBeNull()
+})
+
+test('listening pieces keep every word, skip page numbers and stay under the limit', () => {
+  const long = Array.from({ length: 40 }, (_, i) => `Sentence number ${i} has a few words.`).join(' ')
+  const pieces = listenPieces(`Short one.\n\n${long}\n\n12`, 200)
+  expect(pieces[0]).toBe('Short one.')
+  expect(pieces.every((p) => p.length <= 200)).toBe(true)
+  expect(pieces.slice(1).join(' ')).toBe(long)
 })

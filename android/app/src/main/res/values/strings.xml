@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Thal</string>
+    <string name="title_activity_main">Thal</string>
+    <string name="package_name">app.thal.reader</string>
+    <string name="custom_url_scheme">app.thal.reader</string>
+    <string name="nudge_channel">Scroll nudge</string>
+    <string name="nudge_running">Your book is keeping you company</string>
+    <string name="nudge_ask">Two pages instead?</string>
+    <string name="nudge_read">Read two pages</string>
+    <string name="nudge_go">Carry on</string>
+</resources>

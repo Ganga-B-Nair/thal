@@ -1,8 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Router, useLocation } from 'wouter'
 import { useHashLocation } from 'wouter/use-hash-location'
 import { db } from './lib/db'
+import { isAndroid, Nudge, startNudge } from './lib/nudge'
 import { Icon, type IconName } from './ui/bits'
 import { Paper } from './screens/Paper'
 import { Quiz } from './screens/Quiz'
@@ -34,6 +35,11 @@ function Pages() {
     ])
     return { profile, books, words, progress, chapters }
   })
+  const current = data?.books.find((b) => !b.finishedAt) ?? data?.books[0]
+  useEffect(() => {
+    // Keep the nudge showing the right book and page as reading goes on.
+    if (isAndroid && current) void Nudge.status().then((s) => (s.running ? startNudge(current) : undefined)).catch(console.error)
+  }, [current?.id, current?.read, current?.private])
   if (!data) return null
   const { profile, books, words, progress, chapters } = data
   if (!profile) return <Quiz />
@@ -61,7 +67,7 @@ function Pages() {
       {tab === '/shelf' && <Shelf books={books} onOpen={open} onAdd={() => setAdding(true)} />}
       {tab === '/words' && <Words words={words} books={books} open={id ? Number(id) : undefined} go={go} />}
       {tab === '/year' && <Year {...{ profile, books, words, progress, chapters }} />}
-      {tab === '/you' && <You profile={profile} book={books.find((b) => !b.finishedAt) ?? books[0]} />}
+      {tab === '/you' && <You profile={profile} book={current} />}
       {adding && <AddBook onClose={() => setAdding(false)} onAdded={(n) => { setAdding(false); go(`/read/${n}`) }} />}
     </div>
   )

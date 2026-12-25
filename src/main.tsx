@@ -7,6 +7,13 @@ import { isAndroid } from './lib/nudge'
 import './style.css'
 
 if (isAndroid) {
+  // "Read two pages" on the nudge opens the book it was showing.
+  const openBook = (url?: string) => {
+    const id = url?.match(/^thal:\/\/read\/(\d+)$/)?.[1]
+    if (id) location.hash = `#/read/${id}`
+  }
+  void Native.addListener('appUrlOpen', (e) => openBook(e.url))
+  void Native.getLaunchUrl().then((e) => openBook(e?.url))
   // The phone's back button closes a sheet, then goes back a screen, then leaves the app.
   void Native.addListener('backButton', ({ canGoBack }) => {
     const sheet = document.querySelector('dialog[open]')

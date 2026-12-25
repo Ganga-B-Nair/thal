@@ -3,11 +3,9 @@ import { LANGUAGES, type Lang } from '../../server/languages'
 import { errorText } from '../lib/api'
 import { db, type Book, type Profile } from '../lib/db'
 import { deviceReady, deviceSupport, loadDevice } from '../lib/device'
-import { isAndroid, Nudge, WATCHED, type NudgeStatus } from '../lib/nudge'
+import { isAndroid, Nudge, startNudge, WATCHED, watchedApps, type NudgeStatus } from '../lib/nudge'
 import { monthlyPages } from '../lib/plan'
-import { pageText, openPdf } from '../lib/pdf'
 import { DAYS, GENRES, MINUTES } from '../quiz'
-import { sentenceAt } from '../lib/text'
 import { LookEditor } from '../ui/LookEditor'
 
 function DeviceModel() {
@@ -41,7 +39,7 @@ function DeviceModel() {
 
 function ScrollNudge({ book }: { book?: Book }) {
   const [status, setStatus] = useState<NudgeStatus>()
-  const [apps, setApps] = useState<string[]>(() => JSON.parse(localStorage.getItem('thal-nudge') ?? '["com.instagram.android"]'))
+  const [apps, setApps] = useState(watchedApps)
   const [error, setError] = useState('')
   const refresh = () => void Nudge.status().then(setStatus, (e) => setError(errorText(e)))
   useEffect(() => {
@@ -57,15 +55,7 @@ function ScrollNudge({ book }: { book?: Book }) {
   const start = async () => {
     setError('')
     try {
-      let line = ''
-      // The next line of the book is shown over other apps, so a private book never offers one.
-      if (book && !book.private) {
-        const page = Math.min(book.read + 1, book.pages)
-        const t = await pageText(book.id, page, book.kind === 'pdf' ? await openPdf(book.id) : undefined)
-        line = sentenceAt(t, 0, 160)
-      }
-      await Nudge.start({ packages: apps, title: book?.title ?? 'Your book', line, read: book ? book.read / book.pages : 0, color: book?.shelf === 'work' ? '#2f4aa8' : '#d42e57' })
-      localStorage.setItem('thal-nudge', JSON.stringify(apps))
+      await startNudge(book, apps)
       refresh()
     } catch (e) {
       setError(errorText(e))
