@@ -1,7 +1,8 @@
-import { handle } from 'hono/vercel'
 import { app } from '../server/app.js'
 
+// Vercel passes a standard web Request to these functions.
 export const maxDuration = 60
-export const GET = handle(app)
-export const POST = handle(app)
-export const OPTIONS = handle(app)
+const handler = (req: Request) => app.fetch(req)
+export const GET = handler
+export const POST = handler
+export const OPTIONS = handler
